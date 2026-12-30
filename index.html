@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para mi Samurai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: #ecfcff;
+    }
+
+    /* ESCENA 1: INTRO 6s */
+    #intro-scene {
+      position: fixed;
+      inset: 0;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+      z-index: 1;
+    }
+    #intro-scene.fade-out {
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+    canvas.scene-canvas { display: block; width: 100vw; height: 100vh; }
+
+    .title {
+      position: fixed;
+      top: 3%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.2rem, 7.2vw, 5.8rem);
+      font-weight: 400;
+      color: #eaffff;
+      letter-spacing: 3px;
+      text-shadow:
+        0 0 8px rgba(170, 252, 255, 1),
+        0 0 22px rgba(45, 232, 255, 0.98),
+        0 0 46px rgba(0, 200, 255, 0.9),
+        0 0 78px rgba(0, 145, 255, 0.72);
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+      animation: pulseText 2.8s ease-in-out infinite;
+    }
+
+    .subtitle-name {
+      position: fixed;
+      bottom: 3%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.9rem, 6.4vw, 5rem);
+      font-weight: 400;
+      color: #eaffff;
+      letter-spacing: 4px;
+      text-shadow:
+        0 0 8px rgba(170, 252, 255, 1),
+        0 0 22px rgba(45, 232, 255, 0.98),
+        0 0 44px rgba(0, 200, 255, 0.9),
+        0 0 72px rgba(0, 145, 255, 0.75);
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+      animation: pulseName 2.8s ease-in-out infinite;
+    }
+
+    /* SAMURAI VERTICAL EN ROJO A LA DERECHA */
+    .vertical-samurai {
+      position: fixed;
+      right: clamp(4%, 11%, 14%);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(2px, 0.8vh, 8px);
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.2rem, 5.2vw, 4.1rem);
+      line-height: 0.92;
+      color: #ffecef;
+      pointer-events: none;
+      user-select: none;
+      z-index: 2;
+      animation: samuraiPulse 2.6s ease-in-out infinite;
+    }
+    .vertical-samurai span {
+      position: relative;
+      display: inline-block;
+      text-shadow:
+        0 0 6px #ffffff,
+        0 0 14px #ff2a4b,
+        0 0 28px #ff0838,
+        0 0 52px rgba(255, 0, 55, 0.95);
+    }
+    .vertical-samurai .heart-spark {
+      position: absolute;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.34em;
+      color: #ff3b5c;
+      text-shadow: 0 0 10px #ff0838, 0 0 20px #ff2a4b;
+      animation: sparkTwinkle 2.1s ease-in-out infinite;
+    }
+    .vertical-samurai .h1 { top: 8%; right: -42%; animation-delay: 0s; }
+    .vertical-samurai .h2 { top: 38%; left: -45%; animation-delay: 0.4s; }
+    .vertical-samurai .h3 { top: 58%; right: -46%; animation-delay: 0.8s; }
+    .vertical-samurai .h4 { bottom: 6%; left: -40%; animation-delay: 1.2s; }
+
+    @keyframes samuraiPulse {
+      0%, 100% { transform: translateY(-50%) scale(1); }
+      50% { transform: translateY(-50%) scale(1.04); }
+    }
+    @keyframes sparkTwinkle {
+      0%, 100% { opacity: 0.55; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.95; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.035); }
+    }
+    @keyframes pulseName {
+      0%, 100% { opacity: 0.92; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.045); }
+    }
+
+    /* ESCENA 2: CTA 3D ANIMADO CON TUS IMÁGENES osito.png Y flores.png */
+    .cta-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1400px;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96);
+      transition: opacity 0.8s ease, transform 0.8s ease, visibility 0.8s ease;
+      z-index: 3;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 45, 125, 0.26), rgba(14, 4, 20, 0.96) 65%, #040108 100%);
+      overflow: hidden;
+    }
+    .cta-screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    #cta-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .cta-3d-stage {
+      position: relative;
+      z-index: 2;
+      width: min(980px, 95vw);
+      min-height: min(620px, 90vh);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 28px 18px;
+      transform-style: preserve-3d;
+      transition: transform 0.22s ease-out;
+    }
+
+    .cta-top-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: clamp(0.72rem, 1.3vw, 0.95rem);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #ffd7ea;
+      text-shadow: 0 0 14px rgba(255, 65, 145, 0.9);
+      transform: translateZ(26px);
+    }
+    .cta-top-bar .line {
+      width: clamp(36px, 8vw, 110px);
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 110, 175, 0.85));
+    }
+    .cta-top-bar .line.r {
+      background: linear-gradient(270deg, transparent, rgba(255, 110, 175, 0.85));
+    }
+
+    .cta-subtitle {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.3rem, 8.2vw, 6.1rem);
+      line-height: 1.02;
+      color: #fff3f8;
+      text-align: center;
+      text-shadow:
+        0 0 10px #ffffff,
+        0 0 24px #ff2e88,
+        0 0 54px rgba(255, 15, 115, 0.92);
+      transform: translateZ(56px);
+      animation: ctaFloat 3.4s ease-in-out infinite;
+    }
+
+    .cta-lead {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.25rem, 2.5vw, 1.95rem);
+      color: #ffe8f2;
+      text-align: center;
+      line-height: 1.35;
+      text-shadow: 0 0 18px rgba(255, 60, 140, 0.65);
+      transform: translateZ(38px);
+    }
+    .cta-lead em {
+      font-family: 'Great Vibes', cursive;
+      font-size: 1.45em;
+      color: #ff69b4;
+      text-shadow: 0 0 18px rgba(255, 45, 135, 0.95);
+    }
+
+    .prop-3d {
+      position: absolute;
+      bottom: clamp(2%, 6%, 10%);
+      pointer-events: none;
+      user-select: none;
+      object-fit: contain;
+      transform-style: preserve-3d;
+      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.78)) drop-shadow(0 0 28px rgba(255, 45, 130, 0.42));
+      z-index: 1;
+    }
+    .prop-bear {
+      left: clamp(-1%, 2%, 5%);
+      width: clamp(150px, 24vw, 310px);
+      max-height: 62vh;
+      transform: translateZ(72px) rotateY(14deg);
+      animation: bearBob 3.8s ease-in-out infinite;
+    }
+    .prop-bouquet {
+      right: clamp(-1%, 2%, 5%);
+      width: clamp(155px, 25vw, 320px);
+      max-height: 64vh;
+      transform: translateZ(78px) rotateY(-14deg);
+      animation: bouquetBob 4.2s ease-in-out infinite;
+    }
+
+    @keyframes ctaFloat {
+      0%, 100% { transform: translateZ(56px) translateY(0px); }
+      50% { transform: translateZ(68px) translateY(-7px); }
+    }
+    @keyframes bearBob {
+      0%, 100% { transform: translateZ(72px) rotateY(14deg) translateY(0px); }
+      50% { transform: translateZ(84px) rotateY(19deg) translateY(-10px); }
+    }
+    @keyframes bouquetBob {
+      0%, 100% { transform: translateZ(78px) rotateY(-14deg) translateY(0px); }
+      50% { transform: translateZ(90px) rotateY(-19deg) translateY(-9px); }
+    }
+
+    .btn-read {
+      cursor: pointer;
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      padding: 15px 34px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.35rem, 2.7vw, 2.05rem);
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #fff6fa;
+      background: linear-gradient(135deg, rgba(165, 10, 72, 0.78), rgba(255, 36, 128, 0.62));
+      border: 2px solid #ff9ec9;
+      border-radius: 999px;
+      transform: translateZ(96px);
+      box-shadow:
+        0 0 28px rgba(255, 35, 130, 0.9),
+        0 0 64px rgba(255, 15, 105, 0.55),
+        inset 0 0 22px rgba(255, 210, 232, 0.45);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+    .btn-read:hover {
+      transform: translateZ(114px) scale(1.05);
+      background: linear-gradient(135deg, rgba(215, 20, 102, 0.9), rgba(255, 64, 152, 0.78));
+      box-shadow:
+        0 0 42px rgba(255, 95, 175, 1),
+        0 0 85px rgba(255, 25, 125, 0.8),
+        inset 0 0 28px rgba(255, 235, 245, 0.65);
+    }
+    .btn-read .arrow-circle {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 215, 235, 0.9);
+      font-style: normal;
+      font-size: 1.05rem;
+    }
+
+    .btn-replay {
+      cursor: pointer;
+      margin-top: 6px;
+      background: rgba(25, 6, 20, 0.72);
+      border: 1px solid rgba(255, 120, 180, 0.65);
+      color: #ffd9ea;
+      padding: 9px 26px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      letter-spacing: 0.8px;
+      transform: translateZ(64px);
+      box-shadow: 0 0 18px rgba(255, 40, 130, 0.35);
+      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+    .btn-replay:hover {
+      border-color: #ffffff;
+      color: #ffffff;
+      transform: translateZ(74px) scale(1.04);
+    }
+
+    @media (max-width: 780px) {
+      .prop-3d { bottom: 2%; opacity: 0.9; }
+      .prop-bear { left: -8%; width: 135px; }
+      .prop-bouquet { right: -8%; width: 140px; }
+      .cta-3d-stage { justify-content: flex-start; padding-top: 14vh; }
+    }
+
+    /* ESCENA 3: CARTA 3D ROMÁNTICA */
+    .letter-stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      perspective: 1500px;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(56, 228, 255, 0.22), transparent 50%),
+        radial-gradient(circle at 50% 92%, rgba(0, 180, 255, 0.2), #02060d 74%);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+      z-index: 10;
+    }
+    .letter-stage.open { opacity: 1; visibility: visible; }
+
+    .ambient-hearts { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .ambient-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(185, 252, 255, 1), rgba(20, 210, 255, 0));
+      box-shadow: 0 0 12px rgba(70, 228, 255, 0.7);
+      animation: floatDot linear infinite;
+    }
+    @keyframes floatDot {
+      from { transform: translateY(105vh) scale(0.6); opacity: 0; }
+      15% { opacity: 0.88; }
+      85% { opacity: 0.7; }
+      to { transform: translateY(-12vh) scale(1.2); opacity: 0; }
+    }
+
+    .card-3d {
+      position: relative;
+      z-index: 2;
+      width: min(740px, 94vw);
+      max-height: min(87vh, 780px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 30px;
+      padding: clamp(24px, 4.2vw, 44px);
+      background: linear-gradient(162deg, rgba(10, 34, 58, 0.94), rgba(3, 12, 24, 0.98));
+      border: 1.5px solid rgba(132, 242, 255, 0.55);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.85),
+        0 0 52px rgba(45, 222, 255, 0.28),
+        inset 0 1px 0 rgba(225, 254, 255, 0.35);
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out;
+      overflow: hidden;
+    }
+    .card-3d::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 25%), rgba(120, 242, 255, 0.24), transparent 46%);
+      pointer-events: none;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .page-indicator {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      color: #a6f4ff;
+      font-weight: 600;
+    }
+    .progress-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(132, 242, 255, 0.16);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee, #a5f3fc, #ffffff);
+      box-shadow: 0 0 16px rgba(103, 232, 249, 1);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .page-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 8px 16px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(125, 242, 255, 0.4) transparent;
+    }
+    .page-content { animation: pageEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes pageEnter {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .page-heading {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.5rem, 5.4vw, 3.8rem);
+      font-weight: 400;
+      color: #e8fcff;
+      text-align: center;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      text-shadow:
+        0 0 10px rgba(130, 246, 255, 0.9),
+        0 0 28px rgba(0, 205, 255, 0.72);
+    }
+    .romantic-divider {
+      width: 150px;
+      height: 1px;
+      margin: 0 auto 20px;
+      background: linear-gradient(90deg, transparent, rgba(145, 246, 255, 0.95), transparent);
+      box-shadow: 0 0 10px rgba(72, 224, 255, 0.8);
+    }
+
+    .page-content p {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.25rem, 2.2vw, 1.44rem);
+      line-height: 1.76;
+      color: #e4f8ff;
+      margin-bottom: 16px;
+    }
+    .page-content p strong {
+      color: #ffffff;
+      font-weight: 600;
+      text-shadow: 0 0 14px rgba(120, 244, 255, 0.65);
+    }
+
+    .finale-box {
+      text-align: center;
+      padding: 20px 12px;
+      border-top: 1px solid rgba(132, 242, 255, 0.35);
+      margin-top: 14px;
+    }
+    .finale-quote {
+      font-family: 'Great Vibes', cursive;
+      font-size: 3rem;
+      color: #e2fbff;
+      text-shadow: 0 0 22px rgba(72, 232, 255, 0.9);
+    }
+    .finale-sign {
+      margin-top: 6px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.38rem;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .finale-year {
+      margin-top: 10px;
+      font-size: 0.92rem;
+      letter-spacing: 3.5px;
+      color: #9cf5ff;
+      text-transform: uppercase;
+      text-shadow: 0 0 14px rgba(56, 226, 255, 0.85);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(132, 242, 255, 0.2);
+    }
+    .btn-nav {
+      cursor: pointer;
+      padding: 11px 28px;
+      border-radius: 999px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      font-weight: 600;
+      border: 1px solid rgba(140, 244, 255, 0.65);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-prev { background: rgba(9, 34, 58, 0.85); color: #c4f4ff; }
+    .btn-next {
+      background: linear-gradient(135deg, rgba(56, 232, 255, 0.42), rgba(0, 165, 255, 0.58));
+      color: #ffffff;
+      box-shadow: 0 0 24px rgba(72, 228, 255, 0.62);
+    }
+    .btn-nav:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 0 32px rgba(125, 245, 255, 0.9);
+    }
+    .btn-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div id="intro-scene">
+    <div class="title">I Love You 🫂 </div>
+    <canvas id="scene" class="scene-canvas"></canvas>
+    <div class="vertical-samurai" aria-hidden="true">
+      <span>S</span>
+      <span>A</span>
+      <span>M</span>
+      <span>U</span>
+      <span>R</span>
+      <span>A</span>
+      <span>I</span>
+      <i class="heart-spark h1">❤️</i>
+      <i class="heart-spark h2">♥</i>
+      <i class="heart-spark h3">❤️</i>
+      <i class="heart-spark h4">♥</i>
+    </div>
+    <div class="subtitle-name">Sumii❤️</div>
+  </div>
+
+  <section id="cta-screen" class="cta-screen" aria-live="polite">
+    <canvas id="cta-canvas"></canvas>
+
+    <!-- Tus imágenes reales en 3D -->
+    <img src="osito.png" alt="Osito con corazón" class="prop-3d prop-bear" />
+    <img src="flores.png" alt="Ramo de rosas" class="prop-3d prop-bouquet" />
+
+    <div class="cta-3d-stage" id="cta-3d-stage">
+      <div class="cta-top-bar">
+        <span class="line"></span>
+        <span>2027 · FELIZ AÑO NUEVO🫂</span>
+        <span class="line r"></span>
+      </div>
+      <div class="cta-subtitle">Tengo algo para ti…</div>
+      <div class="cta-lead">
+                         <em>Samurai ♥</em>
+      </div>
+      <button id="btn-read" class="btn-read" type="button">
+        <span>🥷🏻Click aqui cosita pechocha</span>
+        <span class="arrow-circle">→</span>
+      </button>
+      <button id="btn-replay" class="btn-replay" type="button">Repeticuak</button>
+    </div>
+  </section>
+
+  <section id="letter-stage" class="letter-stage" aria-modal="true" role="dialog">
+    <div class="ambient-hearts" id="ambient-hearts"></div>
+    <div class="card-3d" id="card-3d">
+      <div class="card-top">
+        <span class="page-indicator" id="page-indicator">Página 1 / 5</span>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <div class="page-body"><div class="page-content" id="page-content"></div></div>
+      <div class="card-actions">
+        <button id="btn-prev" class="btn-nav btn-prev" type="button">Anterior</button>
+        <button id="btn-next" class="btn-nav btn-next" type="button">Siguiente</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const DURATION_MS = 6000;
+
+    const pages = [
+      {
+        heading: "Para ti mi princesita de fina belleza ❤️",
+        paragraphs: [
+          "Hay cosas en la vida que simplemente no se pueden explicar, coincidencias que parecen pequeñas en su momento, pero que con el tiempo terminan convirtiéndose en recuerdos que guardamos con muchísimo cariño.",
+          "¿Quién diría que aquella señorita que hace algunos años, cuando me encontraba en mi etapa de servicio en la Marina, me negó un baile, terminaría siendo alguien tan especial en mi vida? Jajaja. Si en aquel entonces alguien me hubiera contado lo que hoy estamos viviendo, seguramente no lo habría creído.",
+          "Pero mira cómo son las vueltas de la vida. Pasó el tiempo, nuestros caminos volvieron a cruzarse, te envié aquella solicitud, la aceptaste y, sin imaginarlo, comenzamos a escribir una historia que hoy tiene un significado muy bonito para mí."
+        ]
+      },
+      {
+        heading: "Nuestra conexión ✨",
+        paragraphs: [
+          "Desde aquel septiembre en el que empezamos a conversar con más frecuencia, poco a poco te fuiste convirtiendo en parte de mis días. Entre mensajes, conversaciones, salidas, risas y momentos compartidos, fui descubriendo a una mujer que tiene algo muy particular y especial.",
+          "Y es que, cosita pechocha, hay tantas cosas que me gustan de ti que a veces no sé ni por dónde empezar.",
+          "Me encanta tu sonrisa, esa mirada tuya que tiene algo que me cautiva, tu carácter, tu personalidad y esa manera tan tuya de tratarme. Me gusta descubrir cada detalle de ti, incluso esas pequeñas cosas que quizás tú no notas, pero que para mí hacen que seas diferente a las demás."
+        ]
+      },
+      {
+        heading: "Dos escorpiones ♏",
+        paragraphs: [
+          "¿Sabes algo que me causa mucha curiosidad y ternura? reitero que eres mi versión mujer. Tenemos una personalidad que conecta, ocurrencias que coinciden y una química que no siempre necesita demasiadas explicaciones. Dos escorpiones que, con sus propias maneras de ser, encontraron una conexión muy particular. Y créeme que eso es algo que valoro muchísimo.",
+          "No voy a decirte que ya conozco todo de ti, porque sería mentira. Todavía tenemos muchísimo por descubrir, conversaciones pendientes, lugares por visitar, experiencias por vivir y muchas cosas que aprender el uno del otro. Y precisamente eso es lo bonito: saber que todavía nos queda tanto camino por recorrer.",
+          "Quiero agradecerte por permitirme acercarme a tu vida, por tu tiempo, por cada salida, por cada conversación y por esos momentos en los que simplemente somos nosotros mismos. Gracias por hacerme sonreír sin siquiera darte cuenta y por regalarme experiencias que hoy recuerdo con mucho cariño."
+        ]
+      },
+      {
+        heading: "Mis intenciones contigo 💙",
+        paragraphs: [
+          "Y quiero que sepas algo, mi Suu mis intenciones contigo van más allá de pasar momentos bonitos. Me gustaría que, con el tiempo y si ambos lo sentimos de corazón, podamos construir una relación seria, bonita y sincera. No quiero apresurar nada ni prometerte un mundo de palabras; prefiero demostrarte con hechos que mis sentimientos y mis intenciones son verdaderos.",
+          "Me gustaría ser esa persona que esté a tu lado cuando tengas grandes logros, pero también cuando las cosas no salgan como esperabas. Quiero apoyarte en tus proyectos, motivarte cuando dudes de ti misma, celebrar tus triunfos y acompañarte en cada paso que decidas dar. Quiero verte crecer, cumplir tus metas y sentir que tienes a alguien que se alegra genuinamente por cada cosa buena que te sucede.",
+          "No pretendo cambiar tu esencia ni apagar esa personalidad tan bonita que tienes. Al contrario, quiero que siempre puedas ser tú misma conmigo, que tengas la confianza de contarme tus alegrías, tus preocupaciones, tus locuras y hasta esos pensamientos que no compartes con cualquiera."
+        ]
+      },
+      {
+        heading: "Rumbo al 2027 🎇",
+        paragraphs: [
+          "Se acerca el 2027 y no quería dejar pasar este momento sin dedicarte unas palabras. Este año me regaló la oportunidad de reencontrarme contigo de una manera que jamás imaginé, y si algo deseo para el nuevo año es que podamos seguir construyendo esta conexión tan nuestra.",
+          "Quiero más salidas contigo, más fotografías, más abrazos, más risas, más conversaciones hasta perder la noción del tiempo y sobre todo, más recuerdos que algún día podamos mirar y decir: ¡Qué bonito fue comenzar todo esto!",
+          "No sé exactamente qué nos tiene preparado el futuro, pero sí sé qué me gustaría encontrar en él: tu sonrisa, tu compañía y la posibilidad de seguir eligiéndonos, siempre que ambos queramos hacerlo.",
+          "Y si algún día volvemos a recordar cómo empezó todo, quiero que nos riamos de aquella historia del baile que me negaste. Porque, al final, quizás no estaba destinado a bailar contigo en aquel entonces, sino a coincidir contigo cuando realmente pudiéramos conocernos.",
+          "<strong>Gracias por llegar a mi vida cuando menos lo esperaba, mi Samurai. Gracias por ser esa mujer de sonrisa bonita, mirada cautivadora de ninja y personalidad única.</strong>",
+          "Que el 2027 nos encuentre con nuevos sueños, metas cumplidas y muchas razones para seguir acercándonos.",
+          "Y nunca olvides algo, mi princesita de fina belleza entre tantas personas que podemos conocer en esta vida, me alegra muchísimo que nuestros caminos se hayan vuelto a encontrar.",
+          "<strong>Con mucho cariño, ilusión y un sentimiento que cada día quiero seguir descubriendo contigo.</strong>",
+          "<strong>Sumikito con cuerpito de tamalito🫂😘 I love you.</strong>"
+        ],
+        finale: true
+      }
+    ];
+
+    const introScene = document.getElementById('intro-scene');
+    const ctaScreen = document.getElementById('cta-screen');
+    const ctaStage = document.getElementById('cta-3d-stage');
+    const ctaCanvas = document.getElementById('cta-canvas');
+    const ctaCtx = ctaCanvas.getContext('2d');
+    const letterStage = document.getElementById('letter-stage');
+    const btnRead = document.getElementById('btn-read');
+    const btnReplay = document.getElementById('btn-replay');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const pageContent = document.getElementById('page-content');
+    const pageIndicator = document.getElementById('page-indicator');
+    const progressFill = document.getElementById('progress-fill');
+    const card3d = document.getElementById('card-3d');
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+
+    const bunnyImg = new Image();
+    let bunnyLoaded = false;
+    bunnyImg.onload = () => { bunnyLoaded = true; };
+    bunnyImg.src = 'conejito.png';
+
+    let currentPage = 0;
+    let viewW = window.innerWidth;
+    let viewH = window.innerHeight;
+    let startTime = performance.now();
+    let rafId = null;
+    let ctaRafId = null;
+    let timerId = null;
+    let ended = false;
+
+    const ctaParticles = Array.from({ length: 75 }, () => ({
+      x: (Math.random() - 0.5) * 2,
+      y: (Math.random() - 0.5) * 2,
+      z: 0.2 + Math.random() * 1.8,
+      speedZ: 0.003 + Math.random() * 0.006,
+      size: 2 + Math.random() * 4.5,
+      isHeart: Math.random() < 0.35,
+      hue: 330 + Math.random() * 28,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    function drawMiniHeart(c, x, y, r, color) {
+      c.save();
+      c.translate(x, y);
+      c.fillStyle = color;
+      c.beginPath();
+      c.moveTo(0, r * 0.45);
+      c.bezierCurveTo(-r, -r * 0.45, -r * 0.5, -r * 1.35, 0, -r * 0.55);
+      c.bezierCurveTo(r * 0.5, -r * 1.35, r, -r * 0.45, 0, r * 0.45);
+      c.fill();
+      c.restore();
+    }
+
+    function renderCta3D(now) {
+      if (!ctaScreen.classList.contains('active')) return;
+      const t = now * 0.001;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = ctaScreen.clientWidth;
+      const h = ctaScreen.clientHeight;
+      if (ctaCanvas.width !== Math.floor(w * dpr) || ctaCanvas.height !== Math.floor(h * dpr)) {
+        ctaCanvas.width = Math.floor(w * dpr);
+        ctaCanvas.height = Math.floor(h * dpr);
+        ctaCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      ctaCtx.clearRect(0, 0, w, h);
+      ctaCtx.save();
+      ctaCtx.globalCompositeOperation = 'lighter';
+
+      for (const p of ctaParticles) {
+        p.z -= p.speedZ;
+        if (p.z < 0.18) {
+          p.z = 2.0;
+          p.x = (Math.random() - 0.5) * 2;
+          p.y = (Math.random() - 0.5) * 2;
+        }
+        const fov = 560 / p.z;
+        const sx = w * 0.5 + p.x * fov * 0.65;
+        const sy = h * 0.5 + p.y * fov * 0.55 + Math.sin(t * 2 + p.phase) * 8;
+        const alpha = Math.min(0.95, (2.1 - p.z) * 0.52);
+        const col = `hsla(${p.hue}, 100%, 66%, ${alpha})`;
+        if (p.isHeart) {
+          drawMiniHeart(ctaCtx, sx, sy, p.size * (1.5 / p.z), col);
+        } else {
+          ctaCtx.fillStyle = col;
+          ctaCtx.beginPath();
+          ctaCtx.arc(sx, sy, p.size * (0.9 / p.z), 0, Math.PI * 2);
+          ctaCtx.fill();
+        }
+      }
+
+      const pulse = 1 + 0.08 * Math.sin(t * 3.2);
+      const hx = w * 0.5;
+      const hy = h * 0.86;
+      const glow = ctaCtx.createRadialGradient(hx, hy, 4, hx, hy, 110 * pulse);
+      glow.addColorStop(0, 'rgba(255, 195, 225, 0.95)');
+      glow.addColorStop(0.35, 'rgba(255, 35, 130, 0.55)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctaCtx.fillStyle = glow;
+      ctaCtx.beginPath();
+      ctaCtx.arc(hx, hy, 110 * pulse, 0, Math.PI * 2);
+      ctaCtx.fill();
+      drawMiniHeart(ctaCtx, hx, hy + 8, 28 * pulse, 'rgba(255, 95, 168, 0.95)');
+
+      ctaCtx.restore();
+      ctaRafId = requestAnimationFrame(renderCta3D);
+    }
+
+    ctaScreen.addEventListener('mousemove', (e) => {
+      const rect = ctaScreen.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      ctaStage.style.transform = `rotateY(${(nx * 14).toFixed(2)}deg) rotateX(${(-ny * 10).toFixed(2)}deg)`;
+    });
+    ctaScreen.addEventListener('mouseleave', () => {
+      ctaStage.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+
+    function renderPage() {
+      const page = pages[currentPage];
+      const paragraphsHtml = page.paragraphs.map(p => `<p>${p}</p>`).join('');
+      const finaleHtml = page.finale
+        ? `<div class="finale-box">
+             <div class="finale-quote">Para mi Samurai ♏</div>
+             <div class="finale-sign">Escorpión favorito · Con cariñito muak😚 ❤️</div>
+             <div class="finale-year">BIENVENIDO, 2027 💖</div>
+           </div>`
+        : '';
+
+      pageContent.innerHTML = `
+        <h2 class="page-heading">${page.heading}</h2>
+        <div class="romantic-divider"></div>
+        ${paragraphsHtml}
+        ${finaleHtml}
+      `;
+      pageIndicator.textContent = `Página ${currentPage + 1} / ${pages.length}`;
+      progressFill.style.width = `${((currentPage + 1) / pages.length) * 100}%`;
+      btnPrev.disabled = currentPage === 0;
+      btnNext.textContent = currentPage === pages.length - 1 ? 'Volver al inicio' : 'Siguiente';
+    }
+
+    btnRead.addEventListener('click', () => {
+      currentPage = 0;
+      renderPage();
+      ctaScreen.classList.remove('active');
+      if (ctaRafId) cancelAnimationFrame(ctaRafId);
+      letterStage.classList.add('open');
+    });
+
+    btnPrev.addEventListener('click', () => {
+      if (currentPage > 0) { currentPage--; renderPage(); }
+    });
+
+    btnNext.addEventListener('click', () => {
+      if (currentPage < pages.length - 1) { currentPage++; renderPage(); }
+      else { letterStage.classList.remove('open'); startSequence(); }
+    });
+
+    card3d.addEventListener('mousemove', (e) => {
+      const rect = card3d.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      card3d.style.transform = `rotateX(${((0.5 - y) * 9).toFixed(2)}deg) rotateY(${((x - 0.5) * 9).toFixed(2)}deg)`;
+      card3d.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      card3d.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    });
+    card3d.addEventListener('mouseleave', () => { card3d.style.transform = 'rotateX(0deg) rotateY(0deg)'; });
+
+    const ambientContainer = document.getElementById('ambient-hearts');
+    for (let i = 0; i < 32; i++) {
+      const dot = document.createElement('span');
+      dot.className = 'ambient-dot';
+      const size = 4 + Math.random() * 10;
+      dot.style.width = `${size}px`;
+      dot.style.height = `${size}px`;
+      dot.style.left = `${Math.random() * 100}%`;
+      dot.style.animationDuration = `${8 + Math.random() * 10}s`;
+      dot.style.animationDelay = `${-Math.random() * 12}s`;
+      ambientContainer.appendChild(dot);
+    }
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      viewW = Math.max(300, window.innerWidth);
+      viewH = Math.max(300, window.innerHeight);
+      canvas.width = Math.floor(viewW * dpr);
+      canvas.height = Math.floor(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function sampleHeartPoint() {
+      const t = Math.random() * Math.PI * 2;
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      const spread = Math.pow(Math.random(), 0.55);
+      const z = (Math.random() - 0.5) * 14 * spread;
+      return { x: hx * spread + (Math.random() - 0.5) * 1.6, y: hy * spread + (Math.random() - 0.5) * 1.6, z };
+    }
+
+    const heartParticles = Array.from({ length: 3400 }, () => {
+      const p = sampleHeartPoint();
+      return {
+        bx: p.x, by: p.y, bz: p.z,
+        size: 0.72 + Math.random() * 1.7,
+        hue: 178 + Math.random() * 22,
+        light: 68 + Math.random() * 26,
+        alpha: 0.35 + Math.random() * 0.65,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.2 + Math.random() * 2.4,
+        wobble: 0.4 + Math.random() * 1.3
+      };
+    });
+
+    const ringArcs = Array.from({ length: 110 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      speed: (0.8 + Math.random() * 1.8) * (Math.random() < 0.75 ? 1 : -1),
+      radiusX: 0.62 + Math.random() * 0.52,
+      radiusY: 0.16 + Math.random() * 0.12,
+      arcLen: 0.35 + Math.random() * 1.15,
+      width: 1.1 + Math.random() * 2.7,
+      alpha: 0.36 + Math.random() * 0.62,
+      hue: 176 + Math.random() * 18
+    }));
+
+    const rising = Array.from({ length: 150 }, () => ({
+      xOff: Math.cos(Math.random() * Math.PI * 2) * (0.2 + Math.random() * 0.95),
+      progress: Math.random(),
+      speed: 0.004 + Math.random() * 0.009,
+      size: 1.1 + Math.random() * 2.3,
+      sway: (Math.random() - 0.5) * 18,
+      alpha: 0.44 + Math.random() * 0.56,
+      hue: 178 + Math.random() * 18
+    }));
+
+    function drawFloorPortal(cx, floorY, baseSize, elapsed) {
+      ctx.save();
+      ctx.translate(cx, floorY);
+      ctx.globalCompositeOperation = 'lighter';
+      const rx = baseSize * 1.06, ry = baseSize * 0.24;
+
+      const outerGlow = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx * 1.5);
+      outerGlow.addColorStop(0, 'rgba(215, 254, 255, 1)');
+      outerGlow.addColorStop(0.28, 'rgba(65, 236, 255, 0.86)');
+      outerGlow.addColorStop(0.58, 'rgba(0, 192, 255, 0.42)');
+      outerGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.save(); ctx.scale(1, ry / rx); ctx.fillStyle = outerGlow;
+      ctx.beginPath(); ctx.arc(0, 0, rx * 1.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+
+      for (let i = 0; i < ringArcs.length; i++) {
+        const a = ringArcs[i];
+        const ang = a.angle + elapsed * a.speed;
+        ctx.strokeStyle = `hsla(${a.hue}, 100%, 80%, ${a.alpha})`;
+        ctx.lineWidth = a.width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.ellipse(0, Math.sin(elapsed * 2 + i) * 2.5, rx * a.radiusX, rx * a.radiusY, 0, ang, ang + a.arcLen);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawLeftBunny(x, y, size, elapsed) {
+      ctx.save();
+      const bounce = Math.sin(elapsed * 2.8) * 6;
+      const tilt = Math.sin(elapsed * 1.6) * 0.04;
+      ctx.translate(x, y + bounce);
+      ctx.rotate(tilt);
+
+      const aura = ctx.createRadialGradient(0, 0, size * 0.1, 0, 0, size * 0.78);
+      aura.addColorStop(0, 'rgba(60, 225, 255, 0.35)');
+      aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 0.78, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (bunnyLoaded) {
+        const w = size * 1.15;
+        const h = size * 1.15;
+        ctx.drawImage(bunnyImg, -w / 2, -h / 2, w, h);
+      } else {
+        const bodyGrad = ctx.createRadialGradient(-size * 0.1, -size * 0.1, size * 0.05, 0, 0, size * 0.55);
+        bodyGrad.addColorStop(0, '#9beeff');
+        bodyGrad.addColorStop(0.6, '#23a6ff');
+        bodyGrad.addColorStop(1, '#094ea8');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, size * 0.14, size * 0.34, size * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function render(now) {
+      const elapsed = (now - startTime) * 0.001;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.34)';
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      const compact = viewW < 760;
+      const cx = viewW * 0.5;
+      const baseSize = Math.min(viewW, viewH) * (compact ? 0.17 : 0.185);
+      const heartCenterY = viewH * 0.42;
+      const floorY = viewH * 0.72;
+
+      const sideSize = Math.min(viewW * 0.24, viewH * 0.34);
+      drawLeftBunny(viewW * (compact ? 0.14 : 0.17), viewH * 0.54, sideSize, elapsed);
+
+      drawFloorPortal(cx, floorY, baseSize, elapsed);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < rising.length; i++) {
+        const r = rising[i];
+        r.progress += r.speed;
+        if (r.progress >= 1) {
+          r.progress = 0;
+          r.xOff = Math.cos(Math.random() * Math.PI * 2) * (0.2 + Math.random() * 0.95);
+        }
+        const ease = 1 - Math.pow(1 - r.progress, 2);
+        const startX = cx + r.xOff * baseSize * 0.95;
+        const targetX = cx + r.xOff * baseSize * 0.55;
+        const px = startX + (targetX - startX) * ease + Math.sin(elapsed * 3 + i) * r.sway * r.progress;
+        const py = floorY - (floorY - heartCenterY - baseSize * 0.1) * ease;
+        const fade = Math.sin(r.progress * Math.PI);
+        const grad = ctx.createLinearGradient(px, py, px, py + 12 + r.size * 3);
+        grad.addColorStop(0, `hsla(${r.hue}, 100%, 84%, ${r.alpha * fade})`);
+        grad.addColorStop(1, 'rgba(0, 205, 255, 0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = r.size;
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px, py + 12 + r.size * 3);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const scaleUnit = baseSize / 16.5;
+      const beat = 1 + 0.045 * Math.sin(elapsed * 3.0) + 0.02 * Math.sin(elapsed * 6.0);
+      const rotY = Math.sin(elapsed * 0.55) * 0.18;
+      const cosR = Math.cos(rotY), sinR = Math.sin(rotY);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < heartParticles.length; i++) {
+        const p = heartParticles[i];
+        const rx = p.bx * cosR - p.bz * sinR;
+        const rz = p.bx * sinR + p.bz * cosR;
+        const perspective = 1 / (1 - rz * 0.015);
+        const wave = Math.sin(elapsed * p.speed + p.phase);
+        const px = cx + rx * scaleUnit * beat * perspective + wave * p.wobble;
+        const py = heartCenterY + p.by * scaleUnit * beat * perspective + Math.cos(elapsed * p.speed * 0.8 + p.phase) * p.wobble;
+        const twinkle = 0.6 + 0.4 * Math.sin(elapsed * 3.8 + p.phase * 1.3);
+        ctx.fillStyle = `hsla(${p.hue}, 100%, ${p.light}%, ${Math.min(1, p.alpha * twinkle)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, p.size * perspective, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      if (!ended) rafId = requestAnimationFrame(render);
+    }
+
+    function finishIntro() {
+      ended = true;
+      introScene.classList.add('fade-out');
+      ctaScreen.classList.add('active');
+      if (ctaRafId) cancelAnimationFrame(ctaRafId);
+      ctaRafId = requestAnimationFrame(renderCta3D);
+      setTimeout(() => { if (rafId) cancelAnimationFrame(rafId); }, 950);
+    }
+
+    function startSequence() {
+      clearTimeout(timerId);
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ctaRafId) cancelAnimationFrame(ctaRafId);
+      ended = false;
+      letterStage.classList.remove('open');
+      ctaScreen.classList.remove('active');
+      introScene.classList.remove('fade-out');
+      resizeCanvas();
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, viewW, viewH);
+      startTime = performance.now();
+      rafId = requestAnimationFrame(render);
+      timerId = setTimeout(finishIntro, DURATION_MS);
+    }
+
+    btnReplay.addEventListener('click', startSequence);
+    startSequence();
+  </script>
+</body>
+</html>
